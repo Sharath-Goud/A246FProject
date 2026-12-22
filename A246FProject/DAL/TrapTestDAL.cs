@@ -28,16 +28,17 @@ namespace A246FProject.DAL
                 parms);
         }
 
+
         public int InsertBulkTrapTest(
-    DataTable dtChecklist,
-    int lineId,
-    int projectId,
-    string leader,
-    string checkedBy,
-    string approvedBy,
-    int modelId,
-    int partId,
-    string createdBy)
+            DataTable dtChecklist,
+            int lineId,
+            int projectId,
+            string leader,
+            string checkedBy,
+            string approvedBy,
+            int modelId,
+            int partId,
+            string createdBy)
         {
             if (dtChecklist == null || dtChecklist.Rows.Count == 0)
             {
@@ -45,61 +46,87 @@ namespace A246FProject.DAL
             }
 
             SqlParameter checklistParameter =
-                new SqlParameter("@Checklist", SqlDbType.Structured);
+                new SqlParameter("@Checklist", SqlDbType.Structured)
+                {
+                    TypeName = "ipqc.A246FTrapTestCheckList",
+                    Value = dtChecklist
+                };
 
-            checklistParameter.TypeName =
-                "ipqc.A246FTrapTestCheckList";
-
-            checklistParameter.Value = dtChecklist;
+            SqlParameter insertedRowsParameter =
+                new SqlParameter("@InsertedRows", SqlDbType.Int)
+                {
+                    Direction = ParameterDirection.Output
+                };
 
             SqlParameter[] parms =
             {
         checklistParameter,
 
-        new SqlParameter(
-            "@CreatedBy",
-            string.IsNullOrWhiteSpace(createdBy)
+        new SqlParameter("@CreatedBy",
+            SqlDbType.NVarChar, 20)
+        {
+            Value = string.IsNullOrWhiteSpace(createdBy)
                 ? "Admin"
-                : createdBy),
+                : createdBy
+        },
 
-        new SqlParameter(
-            "@LineId",
-            lineId),
+        new SqlParameter("@LineId", SqlDbType.Int)
+        {
+            Value = lineId
+        },
 
-        new SqlParameter(
-            "@ProjectId",
-            projectId),
+        new SqlParameter("@ProjectId", SqlDbType.Int)
+        {
+            Value = projectId
+        },
 
-        new SqlParameter(
-            "@ProdLineLeader",
-            string.IsNullOrWhiteSpace(leader)
+        new SqlParameter("@ProdLineLeader",
+            SqlDbType.NVarChar, 50)
+        {
+            Value = string.IsNullOrWhiteSpace(leader)
                 ? ""
-                : leader),
+                : leader
+        },
 
-        new SqlParameter(
-            "@CheckedBy",
-            string.IsNullOrWhiteSpace(checkedBy)
+        new SqlParameter("@CheckedBy",
+            SqlDbType.NVarChar, 50)
+        {
+            Value = string.IsNullOrWhiteSpace(checkedBy)
                 ? ""
-                : checkedBy),
+                : checkedBy
+        },
 
-        new SqlParameter(
-            "@ApprovedBy",
-            string.IsNullOrWhiteSpace(approvedBy)
+        new SqlParameter("@ApprovedBy",
+            SqlDbType.NVarChar, 50)
+        {
+            Value = string.IsNullOrWhiteSpace(approvedBy)
                 ? ""
-                : approvedBy),
+                : approvedBy
+        },
 
-        new SqlParameter(
-            "@ModelId",
-            modelId),
+        new SqlParameter("@ModelId", SqlDbType.Int)
+        {
+            Value = modelId
+        },
 
-        new SqlParameter(
-            "@PartId",
-            partId)
+        new SqlParameter("@PartId", SqlDbType.Int)
+        {
+            Value = partId
+        },
+
+        insertedRowsParameter
     };
 
-            return _db.ExecuteNonQueryWithParameter(
+            // Execute stored procedure
+            _db.ExecuteNonQueryWithParameter(
                 "ipqc.A246FInsertBulkTrapTest",
                 parms);
+
+            // Return actual inserted rows from SQL Server
+            return insertedRowsParameter.Value == DBNull.Value
+                ? 0
+                : Convert.ToInt32(insertedRowsParameter.Value);
         }
+
     }
 }

@@ -555,40 +555,31 @@
 
             @if (Model.dtReports != null && Model.dtReports.Rows.Count > 0)
             {
-
                 <div class="actions">
 
                     <div class="col-lg-2"></div>
 
                     <div class="col-lg-2">
-
-                        <label>
-
-                            Export Format File :
-
-                        </label>
-
+                        <label>Export Format File :</label>
                     </div>
 
                     <div class="col-lg-3">
-
-                        <select asp-for="ExportType"
-                                asp-items="@(new SelectList(Model.ExportTypes))"
-                                class="form-control">
+                        <select asp-for="ExportType" class="form-control">
+                            <option value="PDF">PDF</option>
+                            <option value="Excel">Excel</option>
                         </select>
-
                     </div>
 
                     <div class="col-lg-2">
-
-                        <button class="btn-submit" type="submit" name="command" value="Export">
+                        <button class="btn-submit"
+                                type="submit"
+                                name="command"
+                                value="Export">
                             Export File
                         </button>
-
                     </div>
 
                 </div>
-
             }
 
         </div>

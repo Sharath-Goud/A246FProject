@@ -17,6 +17,7 @@ namespace A246FProject.Controllers.SerinReports
         private readonly SerinDimensionReportBAL _bal;
         private readonly MasterBAL _master;
         private readonly SerinDimensionPdfService _pdf;
+        private readonly SerinDimensionExcelService _excel;
 
         static SerinDimensionReportController()
         {
@@ -30,6 +31,7 @@ namespace A246FProject.Controllers.SerinReports
             _bal = new SerinDimensionReportBAL();
             _master = new MasterBAL();
             _pdf = new SerinDimensionPdfService(env.WebRootPath);
+            _excel = new SerinDimensionExcelService();
         }
 
         [HttpGet]
@@ -47,13 +49,26 @@ namespace A246FProject.Controllers.SerinReports
             model.ModelNos = new List<ModelNo>();
             model.PartNos = new List<PartNo>();
 
+            // Export format dropdown
+            model.ExportTypes = new List<string>
+            {
+                "PDF",
+                "Excel"
+            };
+
+            model.ExportType = "PDF";
+
             return View(ViewPath, model);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Index(SerinDimensionReportViewModel model, string command)
+        public IActionResult Index(
+            SerinDimensionReportViewModel model,
+            string command)
         {
+            // Reload dropdown master data
             model.Lines = _master.GetLine();
             model.Shifts = _master.GetShift();
             model.Projects = _master.GetProject();
@@ -67,55 +82,113 @@ namespace A246FProject.Controllers.SerinReports
                 ? _master.GetPartNoByModel(model.ModelId)
                 : new List<PartNo>();
 
-            // Search and Export run exactly the same query
+            // Export dropdown
+            model.ExportTypes = new List<string>
+            {
+                "PDF",
+                "Excel"
+            };
+
+            // Preserve selected export format
+            if (string.IsNullOrWhiteSpace(model.ExportType))
+            {
+                model.ExportType = "PDF";
+            }
+
             if (command == "Search" || command == "Export")
             {
-                // FromDate is a string in this model (the date picker sends MM/dd/yyyy)
                 string date = model.FromDate;
 
-                if (string.IsNullOrEmpty(date))
+                if (string.IsNullOrWhiteSpace(date))
                 {
                     model.dtReports = new DataTable();
                 }
                 else
                 {
-                    // dtReports is not posted back from the browser,
-                    // so the same query is executed again for both Search and Export
+                    // Execute existing stored procedure
                     model.dtReports = _bal.GetDimensionReport(
                         date,
                         model.LineId,
                         model.ShiftId,
                         model.ProjectId,
-                        model.MachineId);
+                        model.MachineId
+                    );
                 }
 
                 HttpContext.Session.SetString("SearchDone", "true");
 
                 if (command == "Export")
                 {
-                    if (model.dtReports == null || model.dtReports.Rows.Count == 0)
+                    if (model.dtReports == null ||
+                        model.dtReports.Rows.Count == 0)
                     {
-                        TempData["Error"] = "No data found to export.";
+                        TempData["Error"] =
+                            "No data found to export.";
+
                         return View(ViewPath, model);
                     }
 
-                    // header values for the PDF come from the selected filters
-                    string line = model.Lines?.FirstOrDefault(x => x.LineId == model.LineId)?.LineName ?? "";
-                    string shift = model.Shifts?.FirstOrDefault(x => x.ShiftId == model.ShiftId)?.ShiftName ?? "";
-                    string project = model.Projects?.FirstOrDefault(x => x.ProjectId == model.ProjectId)?.ProjectName ?? "";
-                    string machine = model.Machines?.FirstOrDefault(x => x.MachineId == model.MachineId)?.Machine ?? "";
+                    string exportType =
+                        model.ExportType?.Trim().ToUpperInvariant() ?? "PDF";
 
-                    var bytes = _pdf.GenerateReport(
-                        model.dtReports, line, shift, date, project, machine);
+                    if (exportType == "EXCEL")
+                    {
+                        byte[] excelBytes = _excel.GenerateReport(
+                            model.dtReports
+                        );
 
-                    var fileName =
-                        $"Serin_Dimension_Report_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                        string excelFileName =
+                            $"Serin_Dimension_Report_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
-                    return File(bytes, "application/pdf", fileName);
+                        return File(
+                            excelBytes,
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            excelFileName
+                        );
+                    }
+
+                    if (exportType == "PDF")
+                    {
+                        string line = model.Lines?
+                            .FirstOrDefault(x => x.LineId == model.LineId)?.LineName ?? "";
+
+                        string shift = model.Shifts?
+                            .FirstOrDefault(x => x.ShiftId == model.ShiftId)?.ShiftName ?? "";
+
+                        string project = model.Projects?
+                            .FirstOrDefault(x => x.ProjectId == model.ProjectId)?.ProjectName ?? "";
+
+                        string machine = model.Machines?
+                            .FirstOrDefault(x => x.MachineId == model.MachineId)?.Machine ?? "";
+
+                        byte[] pdfBytes = _pdf.GenerateReport(
+                            model.dtReports,
+                            line,
+                            shift,
+                            date,
+                            project,
+                            machine
+                        );
+
+                        string pdfFileName =
+                            $"Serin_Dimension_Report_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+
+                        return File(
+                            pdfBytes,
+                            "application/pdf",
+                            pdfFileName
+                        );
+                    }
+
+                    TempData["Error"] =
+                        "Please select a valid export format.";
+
+                    return View(ViewPath, model);
                 }
             }
 
             return View(ViewPath, model);
         }
+
     }
 }

@@ -32,8 +32,12 @@ namespace A246FProject.Models.Reports
 
         public DateTime? FromDate { get; set; }
 
-        public string ExportType { get; set; }
+        public string ExportType { get; set; } = "PDF";
 
-        public List<string> ExportTypes { get; set; } = new();
+        public List<string> ExportTypes { get; set; } = new()
+        {
+            "PDF",
+            "Excel"
+        };
     }
 }

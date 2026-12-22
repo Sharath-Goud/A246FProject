@@ -336,10 +336,20 @@ namespace A246FProject.Controllers.A246FProject
                     createdBy
                 );
 
+                if (result <= 0)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No rows were inserted. The record may already exist, or the database returned no affected rows."
+                    });
+                }
+
                 return Json(new
                 {
                     success = true,
-                    message = "Trap Test results saved successfully."
+                    insertedRows = result,
+                    message = result + " Trap Test row(s) saved successfully."
                 });
             }
             catch (Exception ex)

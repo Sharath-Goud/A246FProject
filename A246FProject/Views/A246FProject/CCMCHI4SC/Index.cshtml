@@ -387,6 +387,14 @@
                             <input type="hidden"
                                    class="InspectionSpecifications"
                                    value="@row["InspectionSpecifications"]" />
+
+                            <input type="hidden"
+                                   class="StartSpec"
+                                   value="@row["StartSpec"]" />
+
+                            <input type="hidden"
+                                   class="EndSpec"
+                                   value="@row["EndSpec"]" />
                         </div>
 
                         <div>@row["Frequency"]</div>
@@ -576,14 +584,14 @@
             }
 
             var rangeMatch = specification.match(
-                /(-?\d+(\.\d+)?)\s*[-~]\s*(-?\d+(\.\d+)?)/
+                    /(-?\d+(?:\.\d+)?)\s*(?:to|[-~])\s*(-?\d+(?:\.\d+)?)/i
             );
 
             if (rangeMatch) {
 
                 return {
                     min: parseFloat(rangeMatch[1]),
-                    max: parseFloat(rangeMatch[3])
+                    max: parseFloat(rangeMatch[2])
                 };
             }
 
@@ -615,29 +623,52 @@
             return null;
         }
 
-                function validateSingleValue(value, specification) {
+                function validateSingleValue(value, startSpec, endSpec, specification) {
 
             value = $.trim(value);
 
+            // Empty value is allowed
             if (value === "") {
-
                 return {
                     valid: true,
                     message: ""
                 };
             }
 
+            // Explicit NG
             if (value.toUpperCase() === "NG") {
-
                 return {
                     valid: false,
                     message: "Value is NG"
                 };
             }
 
-            var range = getSpecificationRange(specification);
+            var numericValue = parseFloat(value);
 
-            if (!range) {
+            if (isNaN(numericValue)) {
+                return {
+                    valid: false,
+                    message: "Invalid numeric value"
+                };
+            }
+
+            var min = parseFloat(startSpec);
+            var max = parseFloat(endSpec);
+
+            // Validate using database StartSpec / EndSpec
+            if (!isNaN(min) && !isNaN(max)) {
+
+                if (numericValue < min || numericValue > max) {
+
+                    return {
+                        valid: false,
+                        message:
+                            "Value must be between " +
+                            min +
+                            " and " +
+                            max
+                    };
+                }
 
                 return {
                     valid: true,
@@ -645,13 +676,14 @@
                 };
             }
 
-            var numericValue = parseFloat(value);
+            // If StartSpec / EndSpec are not available,
+            // fall back to specification text
+            var range = getSpecificationRange(specification);
 
-            if (isNaN(numericValue)) {
-
+            if (!range) {
                 return {
-                    valid: false,
-                    message: "Invalid numeric value"
+                    valid: true,
+                    message: ""
                 };
             }
 
@@ -659,10 +691,8 @@
                 numericValue < range.min ||
                 numericValue > range.max
             ) {
-
                 return {
                     valid: false,
-
                     message:
                         "Value must be between " +
                         range.min +
@@ -670,7 +700,6 @@
                         range.max
                 };
             }
-
 
             return {
                 valid: true,
@@ -684,54 +713,55 @@
                 row.find(".InspectionSpecifications").val()
             );
 
-            var values = [
+            var startSpec = $.trim(
+                row.find(".StartSpec").val()
+            );
 
+            var endSpec = $.trim(
+                row.find(".EndSpec").val()
+            );
+
+            var values = [
                 {
                     name: "Value1",
                     input: row.find(".Value1")
                 },
-
                 {
                     name: "Value2",
                     input: row.find(".Value2")
                 },
-
                 {
                     name: "Value3",
                     input: row.find(".Value3")
                 },
-
                 {
                     name: "Value4",
                     input: row.find(".Value4")
                 },
-
                 {
                     name: "Value5",
                     input: row.find(".Value5")
                 }
-
             ];
 
             var invalidValues = [];
 
+            if (isValue1RequiredRow(row)) {
 
-        if (isValue1RequiredRow(row)) {
+                var requiredValue1 =
+                    $.trim(row.find(".Value1").val());
 
-            var requiredValue1 =
-                $.trim(row.find(".Value1").val());
+                if (requiredValue1 === "") {
 
-            if (requiredValue1 === "") {
+                    row.addClass("ng-row");
 
-                row.addClass("ng-row");
+                    row.find(".Value1").addClass("ng-input");
 
-                row.find(".Value1").addClass("ng-input");
-
-                invalidValues.push(
-                    "Value1 is required for this record."
-                );
+                    invalidValues.push(
+                        "Value1 is required for this record."
+                    );
+                }
             }
-        }
 
             // Remove previous validation styles
             row.removeClass("ng-row");
@@ -752,9 +782,10 @@
 
                 var result = validateSingleValue(
                     enteredValue,
+                    startSpec,
+                    endSpec,
                     specification
                 );
-
 
                 if (!result.valid) {
 
@@ -766,20 +797,19 @@
                         result.message
                     );
 
-                    // Red input
+                    // RED INPUT
                     item.input.addClass("ng-input");
 
                 }
                 else {
 
-                    // Optional green indication for valid value
+                    // GREEN INPUT
                     item.input.addClass("valid-input");
                 }
 
             });
 
 
-            // If any invalid value exists
             if (invalidValues.length > 0) {
 
                 row.addClass("ng-row");
@@ -789,6 +819,10 @@
                     message:
                         "Inspection Specification: " +
                         specification +
+                        "\n\nAllowed Range: " +
+                        startSpec +
+                        " - " +
+                        endSpec +
                         "\n\nInvalid Values:\n\n" +
                         invalidValues.join("\n\n")
                 };

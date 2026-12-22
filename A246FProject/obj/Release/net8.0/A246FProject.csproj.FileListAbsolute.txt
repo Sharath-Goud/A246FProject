@@ -369,3 +369,11 @@ C:\Users\2063907\source\repos\A246FProject\A246FProject\obj\Release\net8.0\refin
 C:\Users\2063907\source\repos\A246FProject\A246FProject\obj\Release\net8.0\A246FProject.pdb
 C:\Users\2063907\source\repos\A246FProject\A246FProject\obj\Release\net8.0\A246FProject.genruntimeconfig.cache
 C:\Users\2063907\source\repos\A246FProject\A246FProject\obj\Release\net8.0\ref\A246FProject.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\ClosedXML.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\ClosedXML.Parser.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\DocumentFormat.OpenXml.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\DocumentFormat.OpenXml.Framework.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\ExcelNumberFormat.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\RBush.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\SixLabors.Fonts.dll
+C:\Users\2063907\Source\Repos\A246FProject\A246FProject\bin\Release\net8.0\System.IO.Packaging.dll

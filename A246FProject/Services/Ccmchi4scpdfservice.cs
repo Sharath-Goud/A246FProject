@@ -174,7 +174,7 @@ namespace A246FProject.Services
 
                             SignCell(table, "Checked By", S(first, "CheckedBy"));
                             SignCell(table, "Prod Line Leader", S(first, "ProdLineLeader"));
-                            SignCell(table, "IPQC Line Leader", S(first, "IpqcLineLeader"));
+                            //SignCell(table, "IPQC Line Leader", S(first, "IpqcLineLeader"));
                             SignCell(table, "Approved By", S(first, "ApprovedBy"));
                         });
                     });

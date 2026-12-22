@@ -93,8 +93,8 @@ namespace A246FProject.Services
 
                             InfoLabel(table, "Project");
                             InfoValue(table, project);
-                            InfoLabel(table, "");
-                            InfoValue(table, "");
+                            InfoLabel(table, "Part No");
+                            InfoValue(table, S(first, "PartNumber"));
                             InfoLabel(table, "");
                             InfoValue(table, "");
                         });
@@ -133,9 +133,31 @@ namespace A246FProject.Services
                             {
                                 serialNo++;
 
-                                // same rule as the screen: Result = 1 -> PRESENT, anything else -> ABSENT
-                                bool present = int.TryParse(S(r, "Result"), out int resultValue) && resultValue == 1;
-                                string color = present ? Colors.Green.Darken2 : Colors.Red.Medium;
+                                // Use the same status returned by the stored procedure.
+                                string resultText = S(r, "Results").Trim();
+
+                                bool present;
+
+                                if (!string.IsNullOrWhiteSpace(resultText))
+                                {
+                                    present = string.Equals(
+                                        resultText,
+                                        "Present",
+                                        StringComparison.OrdinalIgnoreCase);
+                                }
+                                else
+                                {
+                                    string rawResult = S(r, "Result").Trim();
+
+                                    present =
+                                        string.Equals(rawResult, "True", StringComparison.OrdinalIgnoreCase)
+                                        || string.Equals(rawResult, "Present", StringComparison.OrdinalIgnoreCase)
+                                        || (int.TryParse(rawResult, out int resultValue) && resultValue != 0);
+                                }
+
+                                string color = present
+                                    ? Colors.Green.Darken2
+                                    : Colors.Red.Medium;
 
                                 table.Cell().Element(BodyStyle).AlignCenter().Text(serialNo.ToString());
                                 table.Cell().Element(BodyStyle).Text(S(r, "PartToInspect"));
@@ -162,7 +184,7 @@ namespace A246FProject.Services
 
                             SignCell(table, "Checked By", S(first, "CheckedBy"));
                             SignCell(table, "Prod Line Leader", S(first, "ProdLineLeader"));
-                            SignCell(table, "IPQC Line Leader", S(first, "IpqcLineLeader"));
+                            //SignCell(table, "IPQC Line Leader", S(first, "IpqcLineLeader"));
                             SignCell(table, "Approved By", S(first, "ApprovedBy"));
                         });
                     });

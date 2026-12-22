@@ -571,7 +571,9 @@
 
                                                 <!-- InspectorID -->
                                                 <td class="text-center">
-                                                    @item["InspectorId"]
+                                                    @(Model.dtReports.Columns.Contains("InspectorId")
+                                                                                        ? item["InspectorId"]?.ToString()
+                                                                                        : "")
                                                 </td>
 
                                                 <!-- No of samples -->

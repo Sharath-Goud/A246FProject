@@ -90,59 +90,60 @@ namespace A246FProject.Services
                                 });
 
                             col.Item()
-                                .Table(table =>
+                            .Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
                                 {
+                                    columns.RelativeColumn(1);
+                                    columns.RelativeColumn(1.4f);
 
-                                    table.ColumnsDefinition(columns =>
-                                    {
+                                    columns.RelativeColumn(1);
+                                    columns.RelativeColumn(1.4f);
 
-                                        columns.RelativeColumn(1);
-                                        columns.RelativeColumn(1.4f);
+                                    columns.RelativeColumn(1);
+                                    columns.RelativeColumn(1.4f);
 
-                                        columns.RelativeColumn(1);
-                                        columns.RelativeColumn(1);
-
-                                        columns.RelativeColumn(0.8f);
-                                        columns.RelativeColumn(1);
-
-                                    });
-
-
-                                    LabelCell(table, "Customer P/N");
-
-                                    ValueCell(table,
-                                        dt.Rows[0]["CustomerPin"].ToString());
-
-                                    LabelCell(table, "Lot Size");
-
-                                    ValueCell(table,
-                                        dt.Rows[0]["LotSize"].ToString());
-
-                                    LabelCell(table, "Date");
-
-                                    ValueCell(table,
-                                        Convert.ToDateTime(
-                                                dt.Rows[0]["CreatedDateTime"])
-                                            .ToString("dd/MM/yyyy"));
-
-                                    LabelCell(table, "Finished Product No.");
-
-                                    ValueCell(table,
-                                        dt.Rows[0]["FinishedProductNo"].ToString());
-
-                                    LabelCell(table, "Rev");
-
-                                    ValueCell(table,
-                                        dt.Rows[0]["Rev"].ToString());
-
-                                    LabelCell(table, "Packing List No.");
-
-                                    ValueCell(table,
-                                        dt.Rows[0]["PackingListNo"].ToString());
-
-
-
+                                    columns.RelativeColumn(1);
+                                    columns.RelativeColumn(1.4f);
                                 });
+
+                                LabelCell(table, "Customer P/N");
+
+                                ValueCell(table,
+                                    dt.Rows[0]["CustomerPin"].ToString());
+
+                                LabelCell(table, "Lot Size");
+
+                                ValueCell(table,
+                                    dt.Rows[0]["LotSize"].ToString());
+
+                                LabelCell(table, "Date");
+
+                                ValueCell(table,
+                                    Convert.ToDateTime(
+                                        dt.Rows[0]["CreatedDateTime"])
+                                        .ToString("dd/MM/yyyy"));
+
+                                LabelCell(table, "Finished Product No.");
+
+                                ValueCell(table,
+                                    dt.Rows[0]["FinishedProductNo"].ToString());
+
+                                LabelCell(table, "Sim Tool Part Number");
+
+                                ValueCell(table,
+                                    dt.Rows[0]["SimToolPartNumber"].ToString());
+
+                                LabelCell(table, "Rev");
+
+                                ValueCell(table,
+                                    dt.Rows[0]["Rev"].ToString());
+
+                                LabelCell(table, "Packing List No.");
+
+                                ValueCell(table,
+                                    dt.Rows[0]["PackingListNo"].ToString());
+                            });
 
                             col.Item()
                                 .Height(5);

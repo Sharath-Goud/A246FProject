@@ -110,8 +110,8 @@ namespace A246FProject.Services
 
                             InfoLabel(table, "Project");
                             InfoValue(table, project);
-                            InfoLabel(table, "");
-                            InfoValue(table, "");
+                            InfoLabel(table, "Part No");
+                            InfoValue(table, S(first, "PartNumber"));
                             InfoLabel(table, "");
                             InfoValue(table, "");
                         });
@@ -217,7 +217,7 @@ namespace A246FProject.Services
 
                             SignCell(table, "Checked By", S(first, "CheckedBy"));
                             SignCell(table, "Prod Line Leader", S(first, "ProdLineLeader"));
-                            SignCell(table, "IPQC Line Leader", S(first, "IpqcLineLeader"));
+                            //SignCell(table, "IPQC Line Leader", S(first, "IpqcLineLeader"));
                             SignCell(table, "Approved By", S(first, "ApprovedBy"));
                         });
                     });

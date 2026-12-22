@@ -52,7 +52,7 @@ namespace A246FProject.Controllers.Reports
 
             if (command == "Search" || command == "Export")
             {
-                var date = model.FromDate?.ToString("yyyy-MM-dd");
+                var date = model.FromDate?.ToString("MM/dd/yyyy");
 
                 // dtReports is not posted back from the browser,
                 // so the same query is executed again for both Search and Export
