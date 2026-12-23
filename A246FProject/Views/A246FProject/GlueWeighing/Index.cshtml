@@ -506,8 +506,11 @@
 
                             <input type="text"
                                    name="GlueWeighingResults[@index].DataValue"
-                                   class="actual-input"
-                                   placeholder="Enter Value" />
+                                   class="actual-input decimal-input"
+                                   placeholder="Enter Value"
+                                   maxlength="15"
+                                   inputmode="decimal"
+                                   autocomplete="off" />
 
                             <input type="hidden"
                                    name="GlueWeighingResults[@index].RootCause"
@@ -543,6 +546,31 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
+
+         $(document).on("input", ".decimal-input", function () {
+
+            let value = this.value;
+
+            // Allow only numbers and decimal point
+            value = value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal point
+            let parts = value.split(".");
+
+            if (parts.length > 2) {
+                value = parts[0] + "." + parts.slice(1).join("");
+                parts = value.split(".");
+            }
+
+            // Allow maximum 3 digits after decimal point
+            if (parts.length === 2) {
+                parts[1] = parts[1].substring(0, 3);
+                value = parts[0] + "." + parts[1];
+            }
+
+            this.value = value;
+        });
+
         $("#ProjectId").change(function () {
 
             var projectId = $(this).val();
@@ -637,6 +665,18 @@
                     valueText.trim() === "")
                 {
                     return;
+                }
+
+                // Validate maximum 3 decimal places
+                if (!/^\d+(\.\d{1,3})?$/.test(valueText.trim())) {
+
+                    txt.focus();
+
+                    alert("Please enter a valid number with maximum 3 decimal places.");
+
+                    hasInvalidNumber = true;
+
+                    return false;
                 }
 
                 var enteredValue =

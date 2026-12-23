@@ -390,11 +390,35 @@
                                 <td>@row["Frequency"]</td>
                                 <td>@row["Section"]</td>
 
-                                <td><input type="text" class="val-input" data-slot="1" /></td>
-                                <td><input type="text" class="val-input" data-slot="2" /></td>
-                                <td><input type="text" class="val-input" data-slot="3" /></td>
-                                <td><input type="text" class="val-input" data-slot="4" /></td>
-                                <td><input type="text" class="val-input" data-slot="5" /></td>
+                                <td>
+                                    <input type="text" class="val-input decimal-input"
+                                           data-slot="1" inputmode="decimal"
+                                           maxlength="15" autocomplete="off" />
+                                </td>
+
+                                <td>
+                                    <input type="text" class="val-input decimal-input"
+                                           data-slot="2" inputmode="decimal"
+                                           maxlength="15" autocomplete="off" />
+                                </td>
+
+                                <td>
+                                    <input type="text" class="val-input decimal-input"
+                                           data-slot="3" inputmode="decimal"
+                                           maxlength="15" autocomplete="off" />
+                                </td>
+
+                                <td>
+                                    <input type="text" class="val-input decimal-input"
+                                           data-slot="4" inputmode="decimal"
+                                           maxlength="15" autocomplete="off" />
+                                </td>
+
+                                <td>
+                                    <input type="text" class="val-input decimal-input"
+                                           data-slot="5" inputmode="decimal"
+                                           maxlength="15" autocomplete="off" />
+                                </td>
 
                                 <td>
                                     <button type="button" class="btn-search row-save-btn">
@@ -429,7 +453,33 @@
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-                $("#ProjectId").change(function () {
+
+        $(document).on("input", ".decimal-input", function () {
+
+            let value = this.value;
+
+            // Allow digits and decimal point only
+            value = value.replace(/[^0-9.]/g, "");
+
+            // Keep only the first decimal point
+            let decimalIndex = value.indexOf(".");
+
+            if (decimalIndex !== -1) {
+
+                let integerPart = value.substring(0, decimalIndex);
+
+                let decimalPart = value
+                    .substring(decimalIndex + 1)
+                    .replace(/\./g, "")
+                    .substring(0, 3);
+
+                value = integerPart + "." + decimalPart;
+            }
+
+            this.value = value;
+        });
+
+        $("#ProjectId").change(function () {
 
             var projectId = $(this).val();
 
@@ -620,6 +670,18 @@
 
             }
 
+                    // Check maximum 3 decimal places
+        if (!/^\d+(\.\d{1,3})?$/.test(rawValue)) {
+
+            $input
+                .removeClass("ok-value")
+                .addClass("ng-value");
+
+            return {
+                valid: false,
+                message: "Maximum 3 decimal places are allowed."
+            };
+        }
 
             // Numeric validation
             let numericValue = Number(rawValue);

@@ -444,11 +444,26 @@
                                            value="@row["EndSpec"]" />
                                 </td>
 
-                                <td><input type="text" class="Value1" /></td>
-                                <td><input type="text" class="Value2" /></td>
-                                <td><input type="text" class="Value3" /></td>
-                                <td><input type="text" class="Value4" /></td>
-                                <td><input type="text" class="Value5" /></td>
+                                <td>
+                                    <input type="text" class="Value1 decimal-input"
+                                           inputmode="decimal" maxlength="15" autocomplete="off" />
+                                </td>
+                                <td>
+                                    <input type="text" class="Value2 decimal-input"
+                                           inputmode="decimal" maxlength="15" autocomplete="off" />
+                                </td>
+                                <td>
+                                    <input type="text" class="Value3 decimal-input"
+                                           inputmode="decimal" maxlength="15" autocomplete="off" />
+                                </td>
+                                <td>
+                                    <input type="text" class="Value4 decimal-input"
+                                           inputmode="decimal" maxlength="15" autocomplete="off" />
+                                </td>
+                                <td>
+                                    <input type="text" class="Value5 decimal-input"
+                                           inputmode="decimal" maxlength="15" autocomplete="off" />
+                                </td>
 
                                 <td>
                                     <input type="text"
@@ -489,7 +504,32 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script>
-                $("#ProjectId").change(function () {
+
+         $(document).on("input", ".decimal-input", function () {
+
+            let value = this.value;
+
+            // Allow only numbers and decimal point
+            value = value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal point
+            let parts = value.split(".");
+
+            if (parts.length > 2) {
+                value = parts[0] + "." + parts.slice(1).join("");
+                parts = value.split(".");
+            }
+
+            // Maximum 3 digits after decimal point
+            if (parts.length === 2) {
+                parts[1] = parts[1].substring(0, 3);
+                value = parts[0] + "." + parts[1];
+            }
+
+            this.value = value;
+        });
+
+         $("#ProjectId").change(function () {
 
             var projectId = $(this).val();
 
@@ -562,7 +602,7 @@
     }
 
 
-                function convertToNumber(value) {
+    function convertToNumber(value) {
 
             value = $.trim(value);
 
@@ -581,6 +621,10 @@
         function validateValue(value, startSpec, endSpec) {
 
             value = $.trim(value);
+
+            if (!/^\d+(\.\d{1,3})?$/.test(value)) {
+                return false;
+            }
 
             // Empty input is allowed
             if (value === "") {
